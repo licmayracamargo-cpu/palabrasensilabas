@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lectores valientes</title>
+<meta name="claude:search" content="Juego de lectura para primero y segundo de primaria. El niño se registra con su nombre y curso, elige una de 20 lecturas cortas de superación, autoestima y valores con las palabras separadas en sílabas de dos colores, y lee con un cronómetro que mide sus palabras por minuto. Fondo de cielo con dibujos infantiles, estrellas, confeti y un búho que lo anima a superar su mejor tiempo. Parecido a un tarjetón de lectura por sílabas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* Idea: cielo azul de cuaderno infantil, tarjetas blancas, fichas de sílaba azul y amarilla como en el tarjetón de lectura. */
+:root{
+  --ink:#22385f; --ink-soft:#4b618a; --sky-top:#9fd8ff; --sky-bot:#eaf7ff; --card:#ffffff;
+  --a-bg:#cfe4ff; --a-bd:#6ea8e8; --b-bg:#ffe27a; --b-bd:#e0ae00;
+  --go:#2fb866; --go-dark:#1f8f4c; --stop:#ff7a45; --stop-dark:#d8571f; --violet:#8d7bf0; --violet-dark:#6753d6;
+  --coral:#ff7f8f; --mint:#aaf0cf; --sun:#ffd23f; --grass:#7bd88f;
+  --font-display:'Baloo 2','Trebuchet MS','Comic Sans MS',system-ui,sans-serif;
+  --font-body:'Andika','Trebuchet MS','Comic Sans MS',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font-body);color:var(--ink);background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-bot) 70%) fixed;font-size:18px;line-height:1.45;padding-bottom:110px}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;line-height:1.1}
+button{font-family:inherit}
+:focus-visible{outline:4px solid var(--violet);outline-offset:3px;border-radius:12px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* Decoración fija: sol, nubes y colinas */
+.decor{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sun{position:absolute;top:14px;right:18px;width:96px;height:96px}
+.sun svg{animation:giro 40s linear infinite}
+.nube{position:absolute;background:#fff;border-radius:60px;opacity:.9;animation:nube 60s linear infinite}
+.nube::before,.nube::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.nube.n1{top:70px;left:-160px;width:110px;height:34px}
+.nube.n1::before{width:50px;height:50px;top:-24px;left:16px}.nube.n1::after{width:62px;height:62px;top:-34px;left:50px}
+.nube.n2{top:150px;left:-220px;width:90px;height:28px;animation-duration:85s;animation-delay:-30s;opacity:.75}
+.nube.n2::before{width:40px;height:40px;top:-20px;left:12px}.nube.n2::after{width:50px;height:50px;top:-28px;left:40px}
+.colinas{position:absolute;left:0;right:0;bottom:0;height:120px;background:
+  radial-gradient(130% 100% at 20% 100%,#8fe0a0 0 55%,transparent 56%),
+  radial-gradient(120% 100% at 85% 100%,var(--grass) 0 50%,transparent 51%)}
+@keyframes giro{to{transform:rotate(360deg)}}
+@keyframes nube{to{transform:translateX(calc(100vw + 360px))}}
+</style>
+<style>
+/* Estructura */
+.app{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .owl{width:54px;height:60px}
+.logo h1{font-size:clamp(26px,5vw,38px);color:var(--ink)}
+.logo h1 span{color:var(--violet-dark)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--card);border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:16px}
+.btn{border:0;border-radius:18px;padding:12px 22px;font-size:20px;font-weight:700;color:#fff;cursor:pointer;min-height:52px;background:var(--violet);box-shadow:0 6px 0 var(--violet-dark);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--violet-dark)}
+.btn.go{background:var(--go);box-shadow:0 6px 0 var(--go-dark)}.btn.go:active{box-shadow:0 1px 0 var(--go-dark)}
+.btn.stop{background:var(--stop);box-shadow:0 6px 0 var(--stop-dark)}.btn.stop:active{box-shadow:0 1px 0 var(--stop-dark)}
+.btn.suave{background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);padding:8px 16px;font-size:17px;min-height:46px}
+.btn.chico{font-size:15px;padding:6px 12px;min-height:38px;border-radius:12px}
+.card{background:var(--card);border-radius:28px;border:4px solid var(--ink);padding:22px;box-shadow:0 8px 0 rgba(34,56,95,.18)}
+.mascota{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px}
+.mascota .owl{width:86px;height:96px;flex:none;animation:salto 2.6s ease-in-out infinite}
+.globo{position:relative;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:12px 18px;font-weight:700;font-size:19px}
+.globo::before{content:"";position:absolute;left:-14px;bottom:18px;width:22px;height:22px;background:#fff;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg);border-radius:0 0 0 6px}
+@keyframes salto{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+</style>
+<style>
+/* Registro */
+.reg h2{font-size:clamp(28px,6vw,40px);margin-bottom:6px}
+.reg p{margin:0 0 14px;color:var(--ink-soft)}
+.campo{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.campo label,.campo legend{font-weight:700;font-size:19px}
+.campo input[type=text]{font:inherit;font-size:22px;padding:12px 16px;border:4px solid var(--ink);border-radius:16px;background:#fffdf3;color:var(--ink);width:100%}
+fieldset{border:0;padding:0;margin:0}
+.grados{display:flex;gap:12px;flex-wrap:wrap}
+.grado{position:relative}
+.grado input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.grado span{display:block;padding:14px 26px;border:4px solid var(--ink);border-radius:18px;font-weight:700;font-size:21px;background:#fff}
+.grado input:checked+span{background:var(--b-bg);box-shadow:0 5px 0 var(--b-bd)}
+.grado input:focus-visible+span{outline:4px solid var(--violet);outline-offset:3px}
+.fila2{display:grid;grid-template-columns:1fr 140px;gap:14px}
+@media(max-width:520px){.fila2{grid-template-columns:1fr}}
+.error{color:#b3261e;font-weight:700;min-height:1.4em;margin:0 0 8px}
+.existentes{margin-top:22px;border-top:3px dashed var(--a-bd);padding-top:16px}
+.existentes h3{font-size:22px;margin-bottom:10px}
+.lista-al{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<style>
+/* Menú de lecturas */
+.titulo-vista{font-size:clamp(26px,5vw,36px);margin:4px 0 12px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.lec{--c:var(--a-bg);text-align:left;border:4px solid var(--ink);border-radius:24px;background:var(--c);padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;color:var(--ink);box-shadow:0 6px 0 rgba(34,56,95,.25);transition:transform .1s}
+.lec:hover{transform:translateY(-3px) rotate(-.5deg)}
+.lec:nth-child(6n+1){--c:#cfe4ff}.lec:nth-child(6n+2){--c:#ffe9a8}.lec:nth-child(6n+3){--c:#c9f3d9}
+.lec:nth-child(6n+4){--c:#ffd3da}.lec:nth-child(6n+5){--c:#e0d8ff}.lec:nth-child(6n){--c:#ffdcb8}
+.lec .num{font-family:var(--font-display);font-weight:800;font-size:15px;background:var(--ink);color:#fff;border-radius:999px;padding:0 10px;align-self:flex-start}
+.lec .esc{font-size:38px;line-height:1.1;letter-spacing:2px}
+.lec .nom{font-family:var(--font-display);font-weight:800;font-size:22px;line-height:1.1}
+.lec .tema{font-size:14px;font-weight:700;color:var(--ink-soft)}
+.lec .pie{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;margin-top:auto;gap:6px;flex-wrap:wrap}
+.estrellas{letter-spacing:1px;font-size:20px;color:#e6a100;text-shadow:0 1px 0 #fff}
+.estrellas .off{color:rgba(34,56,95,.22)}
+.nota{font-size:15px;color:var(--ink-soft)}
+</style>
+<style>
+/* Lectura */
+.lec-cab{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.lec-cab .esc{font-size:54px;line-height:1;background:var(--a-bg);border:4px solid var(--ink);border-radius:26px;padding:6px 14px}
+.lec-cab h2{font-size:clamp(26px,5vw,38px)}
+.etq{display:inline-block;font-size:15px;font-weight:700;background:var(--mint);border:3px solid var(--ink);border-radius:999px;padding:2px 12px;margin:4px 6px 0 0}
+.tarjeta{background:#fffdf3;border:4px dashed var(--a-bd);border-radius:26px;padding:22px 18px;margin:12px 0}
+.texto{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:flex-start}
+.pal{display:inline-flex;align-items:center;white-space:nowrap;gap:4px}
+.sil{font-weight:700;font-size:clamp(22px,5.3vw,36px);line-height:1.15;padding:.16em .34em;border:3px solid;border-radius:12px;color:var(--ink)}
+.sil.s0{background:var(--a-bg);border-color:var(--a-bd)}
+.sil.s1{background:var(--b-bg);border-color:var(--b-bd)}
+.pun{margin:0 0 0 -2px;font-weight:700;font-size:clamp(24px,5.6vw,38px);color:var(--ink);padding:0 3px}
+.panel{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--a-bg);border:4px solid var(--ink);border-radius:24px;padding:14px 18px}
+.reloj{font-family:var(--font-display);font-weight:800;font-size:clamp(40px,10vw,64px);font-variant-numeric:tabular-nums;line-height:1;min-width:5.2ch}
+.reloj.ok{color:#14803f}.reloj.tarde{color:#c9430b}
+.meta{font-size:17px;font-weight:700}
+.meta small{display:block;font-weight:400;color:var(--ink-soft);font-size:15px}
+.barra{height:16px;border-radius:99px;background:#fff;border:3px solid var(--ink);overflow:hidden;margin-top:6px;min-width:180px}
+.barra i{display:block;height:100%;width:0;background:var(--go);transition:width .15s linear}
+.barra i.tarde{background:var(--stop)}
+.cuenta{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(159,216,255,.82);font-family:var(--font-display);font-weight:800;font-size:clamp(120px,40vw,300px);color:var(--violet-dark);text-shadow:0 8px 0 #fff}
+.resultado{margin-top:16px;text-align:center}
+.resultado .estrellas{font-size:56px}
+.resultado h3{font-size:clamp(26px,6vw,36px);margin:6px 0}
+.datos{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.dato{background:var(--b-bg);border:4px solid var(--ink);border-radius:20px;padding:10px 18px;min-width:140px}
+.dato b{display:block;font-family:var(--font-display);font-size:34px;line-height:1.1}
+.dato span{font-size:15px;font-weight:700}
+.acciones{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.confeti{position:fixed;top:-20px;width:12px;height:18px;z-index:30;pointer-events:none;animation:cae linear forwards}
+@keyframes cae{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<style>
+/* Progreso y registro de maestro */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:10px 0 18px}
+.tile{border:4px solid var(--ink);border-radius:20px;padding:12px 14px;background:var(--b-bg)}
+.tile:nth-child(2){background:var(--a-bg)}.tile:nth-child(3){background:var(--mint)}.tile:nth-child(4){background:#ffd3da}
+.tile b{font-family:var(--font-display);font-size:34px;display:block;line-height:1.1}
+.tile span{font-size:15px;font-weight:700}
+.tabla-w{overflow-x:auto;border:3px solid var(--ink);border-radius:16px;background:#fff;margin:8px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:16px;min-width:560px}
+th,td{padding:8px 12px;text-align:left;border-bottom:2px solid #dbe6f7;white-space:nowrap}
+th{background:var(--a-bg);font-family:var(--font-display);font-size:17px;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+textarea.csv{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;border:3px solid var(--ink);border-radius:14px;padding:10px;background:#fffdf3;color:var(--ink)}
+.barra-acc{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+details summary{cursor:pointer;font-weight:700;margin:6px 0}
+.pie-app{text-align:center;font-size:15px;color:var(--ink-soft);margin-top:20px}
+.vacio{padding:18px;text-align:center;color:var(--ink-soft);font-weight:700}
+@media(max-width:520px){.texto{gap:10px 14px}.sil{font-size:clamp(19px,5.2vw,27px);padding:.12em .26em;border-width:2px;border-radius:10px}.pun{font-size:clamp(20px,5.4vw,28px)}.pal{gap:3px}.sun{width:56px;height:56px;top:6px;right:6px;opacity:.9}.logo h1{font-size:25px}body{font-size:17px}.app{padding:12px}.card{padding:16px;border-radius:22px}.top{gap:8px}}
+</style>
+</head>
+<body>
+<div class="decor" aria-hidden="true">
+  <div class="sun"><svg viewBox="0 0 100 100"><g stroke="#ffb000" stroke-width="6" stroke-linecap="round"><line x1="50" y1="3" x2="50" y2="15"/><line x1="50" y1="85" x2="50" y2="97"/><line x1="3" y1="50" x2="15" y2="50"/><line x1="85" y1="50" x2="97" y2="50"/><line x1="17" y1="17" x2="25" y2="25"/><line x1="75" y1="75" x2="83" y2="83"/><line x1="83" y1="17" x2="75" y2="25"/><line x1="25" y1="75" x2="17" y2="83"/></g><circle cx="50" cy="50" r="26" fill="#ffd23f" stroke="#ffb000" stroke-width="4"/><circle cx="42" cy="46" r="3" fill="#22385f"/><circle cx="58" cy="46" r="3" fill="#22385f"/><path d="M40 57q10 10 20 0" fill="none" stroke="#22385f" stroke-width="3" stroke-linecap="round"/></svg></div>
+  <div class="nube n1"></div><div class="nube n2"></div>
+  <div class="colinas"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="buho" viewBox="0 0 100 110">
+    <polygon points="20,26 28,4 44,22" fill="#8b5a2b"/><polygon points="80,26 72,4 56,22" fill="#8b5a2b"/>
+    <ellipse cx="17" cy="70" rx="10" ry="24" fill="#8b5a2b" transform="rotate(12 17 70)"/>
+    <ellipse cx="83" cy="70" rx="10" ry="24" fill="#8b5a2b" transform="rotate(-12 83 70)"/>
+    <ellipse cx="50" cy="62" rx="34" ry="42" fill="#b9823b" stroke="#6b4416" stroke-width="3"/>
+    <ellipse cx="50" cy="76" rx="22" ry="28" fill="#ffe8b8"/>
+    <path d="M38 70q4 5 8 0M54 70q4 5 8 0M42 84q4 5 8 0M50 92q4 5 8 0" fill="none" stroke="#e0b878" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="35" cy="46" r="14" fill="#fff" stroke="#6b4416" stroke-width="3"/><circle cx="65" cy="46" r="14" fill="#fff" stroke="#6b4416" stroke-width="3"/>
+    <circle cx="37" cy="47" r="7" fill="#22385f"/><circle cx="63" cy="47" r="7" fill="#22385f"/>
+    <circle cx="39.5" cy="44" r="2.4" fill="#fff"/><circle cx="65.5" cy="44" r="2.4" fill="#fff"/>
+    <polygon points="44,54 56,54 50,67" fill="#ff9f1c" stroke="#c97300" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="38" cy="104" rx="9" ry="4" fill="#ff9f1c"/><ellipse cx="62" cy="104" rx="9" ry="4" fill="#ff9f1c"/>
+  </symbol>
+</svg>
+
+<div class="app">
+  <header class="top">
+    <div class="logo">
+      <svg class="owl" aria-hidden="true"><use href="#buho"/></svg>
+      <h1>Lectores <span>valientes</span></h1>
+    </div>
+    <nav class="nav" id="nav" aria-label="Menú principal">
+      <span class="chip hidden" id="chip-alumno"></span>
+      <button class="btn suave chico hidden" id="nav-menu" type="button">Mis lecturas</button>
+      <button class="btn suave chico hidden" id="nav-progreso" type="button">Mi progreso</button>
+      <button class="btn suave chico" id="nav-maestro" type="button">Maestro/a</button>
+    </nav>
+  </header>
+
+  <main id="vistas">
+    <!-- REGISTRO -->
+    <section id="v-registro" class="card reg" aria-labelledby="t-reg">
+      <div class="mascota">
+        <svg class="owl" aria-hidden="true"><use href="#buho"/></svg>
+        <div class="globo">¡Hola! Soy Lupi. Dime quién eres para empezar a leer.</div>
+      </div>
+      <h2 id="t-reg">¿Quién va a leer hoy?</h2>
+      <p>Escribe tu nombre y elige tu grado. Así guardo tus tiempos.</p>
+      <form id="form-reg" novalidate>
+        <div class="campo">
+          <label for="f-nombre">Mi nombre</label>
+          <input type="text" id="f-nombre" autocomplete="off" maxlength="40" placeholder="Ejemplo: Sofía Ramírez">
+        </div>
+        <div class="fila2">
+          <fieldset class="campo">
+            <legend>Mi grado</legend>
+            <div class="grados">
+              <label class="grado"><input type="radio" name="grado" id="g1" value="1"><span>1.º de primaria</span></label>
+              <label class="grado"><input type="radio" name="grado" id="g2" value="2"><span>2.º de primaria</span></label>
+            </div>
+          </fieldset>
+          <div class="campo">
+            <label for="f-grupo">Mi grupo</label>
+            <input type="text" id="f-grupo" autocomplete="off" maxlength="4" placeholder="A">
+          </div>
+        </div>
+        <p class="error" id="reg-error" role="alert"></p>
+        <button class="btn go" type="submit">¡Listo, a leer!</button>
+      </form>
+      <div class="existentes hidden" id="existentes">
+        <h3>¿Ya te registraste? Toca tu nombre</h3>
+        <div class="lista-al" id="lista-al"></div>
+      </div>
+    </section>
+
+    <!-- MENÚ -->
+    <section id="v-menu" class="hidden" aria-labelledby="t-menu">
+      <div class="mascota">
+        <svg class="owl" aria-hidden="true"><use href="#buho"/></svg>
+        <div class="globo" id="globo-menu">¡Elige una lectura!</div>
+      </div>
+      <div class="card">
+        <h2 class="titulo-vista" id="t-menu">Mis lecturas</h2>
+        <p class="nota" id="nota-meta"></p>
+        <div class="rejilla" id="rejilla"></div>
+      </div>
+    </section>
+
+    <!-- LECTURA -->
+    <section id="v-lectura" class="hidden" aria-labelledby="t-lec">
+      <div class="card">
+        <div class="lec-cab">
+          <div class="esc" id="lec-esc" aria-hidden="true"></div>
+          <div>
+            <h2 id="t-lec"></h2>
+            <div><span class="etq" id="lec-tema"></span><span class="etq" id="lec-pal"></span></div>
+          </div>
+        </div>
+        <div class="mascota" style="margin:8px 0 0">
+          <svg class="owl" aria-hidden="true" style="width:64px;height:72px"><use href="#buho"/></svg>
+          <div class="globo" id="globo-lec">Lee con calma y con voz clara.</div>
+        </div>
+        <div class="tarjeta"><div class="texto" id="texto" aria-live="off"></div></div>
+        <div class="panel">
+          <div>
+            <div class="reloj" id="reloj" role="timer" aria-live="off">0:00.0</div>
+            <div class="barra" aria-hidden="true"><i id="barra"></i></div>
+          </div>
+          <div class="meta" id="meta-txt"></div>
+          <div class="acciones" style="margin:0">
+            <button class="btn go" id="btn-empezar" type="button">¡Empezar a leer!</button>
+            <button class="btn stop hidden" id="btn-termine" type="button">¡Terminé!</button>
+          </div>
+        </div>
+        <div class="resultado hidden" id="resultado" aria-live="polite"></div>
+        <div class="acciones" style="margin-top:16px"><button class="btn suave" id="btn-volver" type="button">Volver a las lecturas</button></div>
+      </div>
+    </section>
+
+    <!-- PROGRESO -->
+    <section id="v-progreso" class="hidden" aria-labelledby="t-prog">
+      <div class="card">
+        <h2 class="titulo-vista" id="t-prog">Mi progreso</h2>
+        <div class="tiles" id="tiles-prog"></div>
+        <h3>Mis últimos intentos</h3>
+        <div class="tabla-w"><table><thead><tr><th>Lectura</th><th>Tiempo</th><th>Palabras por minuto</th><th>Estrellas</th><th>Día</th></tr></thead><tbody id="tb-prog"></tbody></table></div>
+        <div class="acciones"><button class="btn" id="prog-menu" type="button">Seguir leyendo</button></div>
+      </div>
+    </section>
+
+    <!-- MAESTRO -->
+    <section id="v-maestro" class="hidden" aria-labelledby="t-maestro">
+      <div class="card">
+        <h2 class="titulo-vista" id="t-maestro">Registro del grupo</h2>
+        <p class="nota">Los datos se guardan en este navegador y este dispositivo. Para llevarlos a otra computadora, copia el CSV y pégalo en una hoja de cálculo.</p>
+        <div class="tiles" id="tiles-maestro"></div>
+        <h3>Alumnos</h3>
+        <div class="tabla-w"><table><thead><tr><th>Nombre</th><th>Curso</th><th>Lecturas</th><th>Intentos</th><th>Mejor ppm</th><th>Promedio ppm</th><th>Último día</th><th></th></tr></thead><tbody id="tb-alumnos"></tbody></table></div>
+        <h3>Todos los intentos</h3>
+        <div class="tabla-w" style="max-height:340px;overflow:auto"><table><thead><tr><th>Alumno</th><th>Curso</th><th>Lectura</th><th>Tiempo</th><th>ppm</th><th>Estrellas</th><th>Día</th></tr></thead><tbody id="tb-todos"></tbody></table></div>
+        <div class="barra-acc">
+          <button class="btn chico" id="btn-copiar" type="button">Copiar CSV</button>
+          <button class="btn chico stop" id="btn-borrar-todo" type="button">Borrar todos los datos</button>
+          <button class="btn suave chico" id="maestro-volver" type="button">Volver</button>
+        </div>
+        <p class="nota" id="msg-maestro" role="status"></p>
+        <details><summary>Ver el CSV para copiarlo a mano</summary><textarea class="csv" id="csv-area" readonly aria-label="Datos en formato CSV"></textarea></details>
+      </div>
+    </section>
+  </main>
+  <p class="pie-app">Metas de lectura por grado según los estándares de habilidad lectora de la SEP: 1.º de 35 a 59 palabras por minuto y 2.º de 60 a 84.</p>
+</div>
+<div class="cuenta hidden" id="cuenta" aria-live="assertive"></div>
+
+<script>
+/* Separador de sílabas del español (reglas generales: diptongos, hiatos, dígrafos y grupos consonánticos). */
+const Silabas = (function () {
+  const VOC = 'aeiouáéíóúü';
+  const FUERTES = 'aeoáéó';
+  const GRUPOS = ['pr', 'pl', 'br', 'bl', 'fr', 'fl', 'tr', 'dr', 'cr', 'cl', 'gr', 'gl', 'kr', 'kl', 'tl'];
+  const EXCEPCIONES = {}; // palabra en minúsculas -> "si-la-bas" (por si alguna sale mal)
+
+  const base = c => (c === 'y' ? 'i' : c);
+  const esFuerte = c => FUERTES.includes(c);
+  const esDebil = c => 'iuüíú'.includes(c);
+  const esDebilSinTilde = c => 'iuü'.includes(c);
+
+  function esVocalEn(L, i) {
+    const c = L[i];
+    if (c === 'y') return i === L.length - 1;          // "hoy", "muy", "y"
+    if (!VOC.includes(c)) return false;
+    if (c === 'u') {
+      const p = L[i - 1], n = L[i + 1];
+      if (p === 'q') return false;                     // que, qui
+      if (p === 'g' && n && 'eiéí'.includes(n)) return false; // gue, gui
+    }
+    return true;
+  }
+
+  function seUnen(a, b) {
+    if (esFuerte(a) && esFuerte(b)) return false;      // hiato: le-er, ca-er
+    if (a === b) return false;
+    if ('íú'.includes(a) && esFuerte(b)) return false; // dí-a
+    if (esFuerte(a) && 'íú'.includes(b)) return false; // ba-úl
+    return true;                                       // diptongo
+  }
+
+  function separar(palabra) {
+    const L = palabra.toLowerCase();
+    if (EXCEPCIONES[L]) return EXCEPCIONES[L].split('-');
+    const n = L.length;
+    const nuc = [];
+    let i = 0;
+    while (i < n) {
+      if (esVocalEn(L, i)) {
+        const s = i; let e = i;
+        while (e + 1 < n && esVocalEn(L, e + 1)) {
+          const a = base(L[e]), b = base(L[e + 1]);
+          const len = e - s + 1;
+          let ok = seUnen(a, b);
+          if (ok && len === 2) {                       // triptongo: débil + fuerte + débil
+            ok = esDebil(base(L[s])) && esFuerte(base(L[s + 1])) && esDebilSinTilde(b);
+          } else if (ok && len >= 3) ok = false;
+          if (!ok) break;
+          e++;
+        }
+        nuc.push([s, e]);
+        i = e + 1;
+      } else i++;
+    }
+    if (nuc.length < 2) return [palabra];
+
+    const cortes = [0];
+    for (let k = 0; k < nuc.length - 1; k++) {
+      const ini = nuc[k][1] + 1, fin = nuc[k + 1][0];  // consonantes entre núcleos: [ini, fin)
+      const unid = [];
+      let j = ini;
+      while (j < fin) {
+        const c = L[j], d = L[j + 1];
+        if (j + 1 < fin && ((c === 'c' && d === 'h') || (c === 'l' && d === 'l') || (c === 'r' && d === 'r') ||
+            (c === 'q' && d === 'u') || (c === 'g' && d === 'u'))) { unid.push([j, 2]); j += 2; }
+        else { unid.push([j, 1]); j += 1; }
+      }
+      const m = unid.length;
+      const txt = x => L.substr(unid[x][0], unid[x][1]);
+      const grupo = (x, y) => unid[x][1] === 1 && unid[y][1] === 1 && GRUPOS.includes(txt(x) + txt(y));
+      let corte;
+      if (m === 0) corte = fin;
+      else if (m === 1) corte = unid[0][0];
+      else if (m === 2) corte = grupo(0, 1) ? unid[0][0] : unid[1][0];
+      else if (m === 3) corte = grupo(1, 2) ? unid[1][0] : unid[2][0];
+      else corte = grupo(m - 2, m - 1) ? unid[m - 2][0] : unid[m - 1][0];
+      cortes.push(corte);
+    }
+    cortes.push(n);
+    const out = [];
+    for (let k = 0; k < cortes.length - 1; k++) out.push(palabra.slice(cortes[k], cortes[k + 1]));
+    return out;
+  }
+
+  return { separar };
+})();
+if (typeof module !== 'undefined') module.exports = Silabas;
+
+</script>
+<script>
+const LECTURAS = [
+  { titulo: 'Tina y la bici', tema: 'Superación', escena: '🚲👧🌈',
+    texto: 'Tina quiere andar en bici. Se cae una vez y se cae dos veces. Ella no llora y no se rinde. Se levanta, respira y pedalea otra vez. Hoy por fin avanza sola y salta de alegría. ¡Qué orgullosa se siente de ella misma!' },
+  { titulo: 'El conejo Saltarín', tema: 'Superación', escena: '🐰🌿💧',
+    texto: 'Saltarín es un conejo pequeño. Quiere cruzar el arroyo, pero tiene miedo. Su mamá le dice: «Tú puedes, inténtalo». Toma aire, corre y salta muy alto. ¡Lo logró! Ahora sabe que con valor y esfuerzo todo se puede.' },
+  { titulo: 'Mateo y las letras', tema: 'Esfuerzo', escena: '📖👦✨',
+    texto: 'Mateo lee muy despacio. Sus amigos leen más rápido y él se pone triste. Su maestra le dice: «Practica un poquito cada día». Mateo lee todas las tardes con su mamá. Poco a poco lee mejor y se siente muy feliz.' },
+  { titulo: 'La tortuga Lola', tema: 'Constancia', escena: '🐢🌼🏁',
+    texto: 'Lola es una tortuga lenta. Todos se ríen de ella, pero Lola sigue caminando. No se detiene ni un momento. Al final llega a la meta con una gran sonrisa. Ir despacio también es llegar lejos, y eso es de valientes.' },
+  { titulo: 'El dibujo de Sofi', tema: 'Autoestima', escena: '🎨🏠👧',
+    texto: 'Sofi hace un dibujo de su casa. No le salen bien las ventanas, pero no importa. Lo pinta con muchos colores y lo muestra con orgullo. Su familia lo pega en la pared. Sofi sonríe porque su dibujo es único y muy bonito.' },
+  { titulo: 'Eres especial', tema: 'Autoestima', escena: '🌟🧒💛',
+    texto: 'Cada niño es especial. Unos corren muy rápido y otros cantan muy bonito. Yo soy bueno para escuchar y ayudar. Me quiero como soy y cuido mi corazón. Todos valemos mucho, y tú también. ¡Nadie en el mundo es igual a ti!' },
+  { titulo: 'El patito Pepe', tema: 'Aceptación', escena: '🦆💦🐟',
+    texto: 'Pepe es un patito de plumas grises. Sus amigos nadan rápido, pero él nada despacio. Un día ayuda a un pez atrapado en una rama. Todos lo aplauden con alegría. Pepe aprende que ser diferente es muy bonito.' },
+  { titulo: 'Respeto en el salón', tema: 'Respeto', escena: '🏫✋😊',
+    texto: 'En mi salón levantamos la mano para hablar. Escuchamos a los demás con atención. Saludamos con una sonrisa y decimos por favor y gracias. Cuando respetamos a todos, nuestra escuela es un lugar muy feliz. Todos merecemos respeto.' },
+  { titulo: 'La verdad de Ximena', tema: 'Honestidad', escena: '🥛👧💗',
+    texto: 'Ximena rompe un vaso por accidente. Tiene miedo, pero dice la verdad. Su papá la abraza y le dice: «Gracias por ser sincera». Ximena se siente tranquila y ligera como una pluma. Decir la verdad es cosa de valientes.' },
+  { titulo: 'Compartir es bonito', tema: 'Generosidad', escena: '🍎🌳🤝',
+    texto: 'Leo trae una manzana roja para el recreo. Ve que Rosa no tiene nada para comer. Leo parte la manzana y comparte la mitad. Rosa sonríe y dice gracias. Los dos comen felices bajo el árbol del patio.' },
+  { titulo: 'Max el valiente', tema: 'Valentía', escena: '🐶🌧️🐱',
+    texto: 'Max es un perrito que le teme a la lluvia. Una noche escucha llorar a un gatito en la calle. Max respira hondo y sale a buscarlo. Lo encuentra y lo lleva a casa. Ahora los dos son grandes amigos.' },
+  { titulo: 'Ana y las sumas', tema: 'Superación', escena: '➕🧮👧',
+    texto: 'A Ana no le gustan las sumas. Cree que no puede aprenderlas. Su hermano le enseña con piedritas de colores. Ana cuenta, suma y se equivoca, pero vuelve a intentar. Hoy resuelve todas y grita: «¡Sí pude!»' },
+  { titulo: 'El árbol paciente', tema: 'Paciencia', escena: '🌱☀️🌳',
+    texto: 'Una semilla duerme bajo la tierra. La lluvia la riega y el sol la calienta. Pasan los días y nada sucede. Un día aparece un brotecito verde. Con paciencia crece y se vuelve un árbol enorme, fuerte y bonito.' },
+  { titulo: 'Gracias, abuela', tema: 'Gratitud', escena: '👵💌🍲',
+    texto: 'Mi abuela me hace sopa cuando estoy enfermo. Me cuenta cuentos antes de dormir. Hoy le dibujo un corazón y le digo: «Gracias por cuidarme». Ella sonríe y me da un beso. Dar las gracias llena el corazón.' },
+  { titulo: 'Equipo de hormigas', tema: 'Trabajo en equipo', escena: '🐜🍃🐜',
+    texto: 'Las hormigas llevan una hoja muy grande. Una sola no puede cargarla. Todas se juntan y empujan al mismo tiempo. Poco a poco llegan a su casita. Todas se sienten muy contentas. Juntos podemos hacer cosas grandes.' },
+  { titulo: 'Nico y el miedo', tema: 'Valentía', escena: '🎤👦👏',
+    texto: 'Nico tiene miedo de hablar frente al grupo. Le tiemblan las manos. Respira, mira a sus amigos y empieza a leer. Al terminar todos aplauden. Nico entiende que ser valiente es hacerlo aunque sienta miedo. Hoy se siente muy orgulloso.' },
+  { titulo: 'La estrella Luz', tema: 'Autoestima', escena: '⭐🌙⛵',
+    texto: 'Luz es una estrellita pequeña. Cree que su brillo no sirve. Una noche, un barquito perdido ve su luz y encuentra el camino. Luz se llena de alegría. Hasta la luz más chiquita puede ayudar a los demás.' },
+  { titulo: 'Daniel y el error', tema: 'Aprender', escena: '✏️📝👦',
+    texto: 'Daniel se equivoca en su tarea. Quiere romper la hoja, pero se detiene. Su maestra le explica que equivocarse nos ayuda a aprender. Daniel borra, piensa y escribe de nuevo. Esta vez le queda muy bien y se siente contento.' },
+  { titulo: 'Cuidemos la naturaleza', tema: 'Responsabilidad', escena: '🌎🌸🐦',
+    texto: 'Camila y Tomás ven basura en el parque. La recogen y la tiran en el bote. Riegan las flores y cuidan a los pajaritos. El parque se ve limpio y bonito. Cuidar la tierra es cuidar nuestra casa.' },
+  { titulo: 'Campeón de lectura', tema: 'Perseverancia', escena: '🏆📚🎉',
+    texto: 'Rafa lee un poquito cada día. Al principio se tropieza con las palabras. Después lee más fuerte, más claro y más rápido. Hoy supera su mejor tiempo y levanta los brazos. Es un campeón porque nunca dejó de practicar.' }
+];
+if (typeof module !== 'undefined') module.exports = LECTURAS;
+
+</script>
+<script>
+/* ===== Lectores valientes: lógica de la aplicación ===== */
+// Metas de palabras por minuto (estándares de habilidad lectora de la SEP). Cámbialas aquí si tu escuela usa otras.
+const METAS = { 1: { min: 35, max: 59 }, 2: { min: 60, max: 84 } };
+const LLAVE = 'lectores_valientes_v1';
+const PPM_MAXIMO_CREIBLE = 220;   // arriba de esto se considera que el niño no leyó todo
+const SEG_MINIMOS = 3;
+
+const FRASES_ANIMO = [
+  '¡Tú puedes!', 'Cada día lees mejor.', 'Respira y lee con calma.', '¡Vamos, valiente!',
+  'Equivocarse también es aprender.', 'Hoy puedes superar tu mejor tiempo.', 'Lee con voz clara y bonita.',
+  'Paso a paso se llega lejos.', 'Estoy orgulloso de tu esfuerzo.'
+];
+
+let DB = { alumnos: [], resultados: [], actual: null };
+let sesion = { idx: 0, fase: 'inicio', t0: 0, timer: null, cuentaT: null };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const azar = a => a[Math.floor(Math.random() * a.length)];
+const LETRA = 'A-Za-zÁÉÍÓÚÜÑáéíóúüñ';
+const RE_PAL = new RegExp('^([^' + LETRA + ']*)([' + LETRA + ']+)([^' + LETRA + ']*)$');
+
+/* ---------- Almacenamiento (con respaldo en memoria si el navegador lo bloquea) ---------- */
+function cargar() {
+  try {
+    const r = localStorage.getItem(LLAVE);
+    if (r) { const d = JSON.parse(r); DB = Object.assign(DB, d); }
+  } catch (e) { /* sin almacenamiento: se trabaja en memoria */ }
+}
+function guardar() { try { localStorage.setItem(LLAVE, JSON.stringify(DB)); } catch (e) {} }
+
+/* ---------- Utilidades ---------- */
+function contarPalabras(texto) { return texto.split(/\s+/).filter(t => RE_PAL.test(t)).length; }
+function fmtSeg(s) {
+  if (s < 60) return s.toFixed(1).replace('.', ',') + ' s';
+  const m = Math.floor(s / 60), r = Math.round(s - m * 60);
+  return m + ' min ' + String(r).padStart(2, '0') + ' s';
+}
+function fmtReloj(s) {
+  const m = Math.floor(s / 60), r = s - m * 60;
+  return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1);
+}
+function estrellasDe(ppm, grado) {
+  const m = METAS[grado];
+  return ppm >= m.max ? 3 : ppm >= m.min ? 2 : 1;
+}
+function htmlEstrellas(n) {
+  let h = '<span class="estrellas" aria-label="' + n + ' de 3 estrellas">';
+  for (let i = 1; i <= 3; i++) h += i <= n ? '★' : '<span class="off">★</span>';
+  return h + '</span>';
+}
+function alumno() { return DB.alumnos.find(a => a.id === DB.actual) || null; }
+function curso(a) { return a.grado + '.º' + (a.grupo ? ' "' + a.grupo + '"' : ''); }
+function tiemposDe(sid, idx) { return DB.resultados.filter(r => r.sid === sid && r.idx === idx); }
+function mejorDe(sid, idx) {
+  const rs = tiemposDe(sid, idx);
+  return rs.length ? rs.reduce((m, r) => (r.seg < m.seg ? r : m)) : null;
+}
+function fechaCorta(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+}
+
+/* ---------- Texto con sílabas de dos colores ---------- */
+function htmlTexto(texto) {
+  return texto.split(/\s+/).filter(Boolean).map(tok => {
+    const m = tok.match(RE_PAL);
+    if (!m) return '<span class="pal"><span class="pun">' + esc(tok) + '</span></span>';
+    const sils = Silabas.separar(m[2]);
+    return '<span class="pal">' +
+      (m[1] ? '<span class="pun">' + esc(m[1]) + '</span>' : '') +
+      sils.map((s, i) => '<span class="sil s' + (i % 2) + '">' + esc(s) + '</span>').join('') +
+      (m[3] ? '<span class="pun">' + esc(m[3]) + '</span>' : '') + '</span>';
+  }).join('');
+}
+
+/* ---------- Navegación entre vistas ---------- */
+const VISTAS = ['registro', 'menu', 'lectura', 'progreso', 'maestro'];
+function mostrar(nombre) {
+  detenerTodo();
+  VISTAS.forEach(v => $('v-' + v).classList.toggle('hidden', v !== nombre));
+  const a = alumno();
+  $('chip-alumno').classList.toggle('hidden', !a);
+  $('nav-menu').classList.toggle('hidden', !a);
+  $('nav-progreso').classList.toggle('hidden', !a);
+  if (a) $('chip-alumno').textContent = a.nombre + ' · ' + curso(a);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Registro ---------- */
+function pintarExistentes() {
+  const cont = $('lista-al');
+  $('existentes').classList.toggle('hidden', !DB.alumnos.length);
+  cont.innerHTML = DB.alumnos.map(a =>
+    '<button type="button" class="btn suave chico" data-id="' + esc(a.id) + '">' + esc(a.nombre) + ' · ' + esc(curso(a)) + '</button>').join('');
+}
+function registrar(ev) {
+  ev.preventDefault();
+  const nombre = $('f-nombre').value.trim().replace(/\s+/g, ' ');
+  const g = document.querySelector('input[name=grado]:checked');
+  const grupo = $('f-grupo').value.trim().toUpperCase();
+  const err = $('reg-error');
+  if (nombre.length < 2) { err.textContent = 'Escribe tu nombre para continuar.'; $('f-nombre').focus(); return; }
+  if (!g) { err.textContent = 'Elige tu grado: 1.º o 2.º de primaria.'; return; }
+  err.textContent = '';
+  const grado = +g.value;
+  let a = DB.alumnos.find(x => x.nombre.toLowerCase() === nombre.toLowerCase() && x.grado === grado && x.grupo === grupo);
+  if (!a) {
+    a = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nombre, grado, grupo, alta: new Date().toISOString() };
+    DB.alumnos.push(a);
+  }
+  DB.actual = a.id; guardar();
+  pintarExistentes();
+  abrirMenu();
+}
+
+/* ---------- Menú ---------- */
+function abrirMenu() {
+  const a = alumno();
+  if (!a) { mostrar('registro'); return; }
+  mostrar('menu');
+  const m = METAS[a.grado];
+  $('nota-meta').textContent = 'Meta de ' + a.grado + '.º de primaria: leer entre ' + m.min + ' y ' + m.max + ' palabras por minuto. Cada lectura te dice en cuántos segundos llegas a la meta.';
+  $('globo-menu').textContent = '¡Hola, ' + a.nombre.split(' ')[0] + '! ' + azar(FRASES_ANIMO);
+  $('rejilla').innerHTML = LECTURAS.map((l, i) => {
+    const mejor = mejorDe(a.id, i);
+    const pal = contarPalabras(l.texto);
+    const meta = Math.round(pal / m.min * 60);
+    return '<button type="button" class="lec" data-i="' + i + '">' +
+      '<span class="num">' + (i + 1) + '</span><span class="esc" aria-hidden="true">' + l.escena + '</span>' +
+      '<span class="nom">' + esc(l.titulo) + '</span><span class="tema">' + esc(l.tema) + '</span>' +
+      '<span class="pie"><span>' + pal + ' palabras</span>' +
+      (mejor ? htmlEstrellas(estrellasDe(mejor.ppm, a.grado)) : '<span>Meta: ' + meta + ' s</span>') + '</span>' +
+      (mejor ? '<span class="tema">Mi mejor: ' + fmtSeg(mejor.seg) + '</span>' : '') + '</button>';
+  }).join('');
+}
+
+/* ---------- Lectura y cronómetro ---------- */
+function abrirLectura(i) {
+  const a = alumno(); if (!a) return;
+  mostrar('lectura');
+  sesion = { idx: i, fase: 'inicio', t0: 0, timer: null, cuentaT: null };
+  const l = LECTURAS[i], pal = contarPalabras(l.texto), m = METAS[a.grado];
+  $('t-lec').textContent = l.titulo;
+  $('lec-esc').textContent = l.escena;
+  $('lec-tema').textContent = l.tema;
+  $('lec-pal').textContent = pal + ' palabras';
+  $('texto').innerHTML = htmlTexto(l.texto);
+  $('globo-lec').textContent = azar(FRASES_ANIMO);
+  sesion.metaSeg = Math.round(pal / m.min * 60); sesion.estrellaSeg = Math.round(pal / m.max * 60); sesion.pal = pal;
+  pintarMeta();
+  reiniciarPanel();
+}
+function pintarMeta() {
+  const a = alumno(), mejor = mejorDe(a.id, sesion.idx);
+  $('meta-txt').innerHTML = 'Meta: <b>' + sesion.metaSeg + ' s</b> o menos' +
+    '<small>Para 3 estrellas: ' + sesion.estrellaSeg + ' s o menos</small>' +
+    (mejor ? '<small>Mi mejor tiempo: ' + fmtSeg(mejor.seg) + '</small>' : '<small>Todavía no tienes tiempo en esta lectura</small>');
+}
+function reiniciarPanel() {
+  $('reloj').textContent = '0:00.0';
+  $('reloj').className = 'reloj';
+  $('barra').style.width = '0'; $('barra').className = '';
+  $('btn-empezar').classList.remove('hidden');
+  $('btn-termine').classList.add('hidden');
+  $('resultado').classList.add('hidden'); $('resultado').innerHTML = '';
+  $('cuenta').classList.add('hidden');
+  sesion.fase = 'inicio';
+}
+function detenerTodo() {
+  clearInterval(sesion.timer); clearTimeout(sesion.cuentaT);
+  sesion.timer = null; sesion.cuentaT = null;
+  $('cuenta').classList.add('hidden');
+}
+function empezar() {
+  if (sesion.fase !== 'inicio') return;
+  reiniciarPanel();
+  sesion.fase = 'cuenta';
+  $('btn-empezar').classList.add('hidden');
+  const pasos = ['3', '2', '1', '¡Ya!'];
+  const cuenta = $('cuenta');
+  cuenta.classList.remove('hidden');
+  let k = 0;
+  const paso = () => {
+    cuenta.textContent = pasos[k];
+    k++;
+    if (k < pasos.length) sesion.cuentaT = setTimeout(paso, 800);
+    else sesion.cuentaT = setTimeout(arrancarReloj, 600);
+  };
+  paso();
+}
+function arrancarReloj() {
+  $('cuenta').classList.add('hidden');
+  sesion.fase = 'leyendo';
+  sesion.t0 = performance.now();
+  $('btn-termine').classList.remove('hidden');
+  $('btn-termine').focus();
+  sesion.timer = setInterval(() => {
+    const s = (performance.now() - sesion.t0) / 1000;
+    $('reloj').textContent = fmtReloj(s);
+    const tarde = s > sesion.metaSeg;
+    $('reloj').className = 'reloj ' + (tarde ? 'tarde' : 'ok');
+    $('barra').style.width = Math.min(100, s / sesion.metaSeg * 100) + '%';
+    $('barra').className = tarde ? 'tarde' : '';
+  }, 100);
+}
+function terminar() {
+  if (sesion.fase !== 'leyendo') return;
+  const seg = Math.round((performance.now() - sesion.t0) / 100) / 10;
+  detenerTodo();
+  sesion.fase = 'fin';
+  $('reloj').textContent = fmtReloj(seg);
+  $('btn-termine').classList.add('hidden');
+  $('btn-empezar').classList.remove('hidden');
+  $('btn-empezar').textContent = 'Leer otra vez';
+  const a = alumno(), ppm = Math.round(sesion.pal / seg * 60), cont = $('resultado');
+  cont.classList.remove('hidden');
+  if (seg < SEG_MINIMOS || ppm > PPM_MAXIMO_CREIBLE) {
+    cont.innerHTML = '<h3>¡Uy, fue muy rápido!</h3><p>Parece que no alcanzaste a leer todo el texto. Respira y lee con calma. Este intento no se guardó.</p>';
+    sesion.fase = 'inicio';
+    return;
+  }
+  const previo = mejorDe(a.id, sesion.idx);
+  const estrellas = estrellasDe(ppm, a.grado);
+  DB.resultados.push({ sid: a.id, idx: sesion.idx, seg, ppm, est: estrellas, fecha: new Date().toISOString() });
+  guardar();
+  pintarMeta();
+  const m = METAS[a.grado];
+  let titulo, extra, festejo = false;
+  if (estrellas === 3) { titulo = '¡Lector estrella!'; festejo = true; }
+  else if (estrellas === 2) titulo = '¡Muy bien! Llegaste a la meta.';
+  else titulo = '¡Buen trabajo! Sigue practicando.';
+  if (!previo) { extra = 'Este es tu primer tiempo en esta lectura. ¡Ahora trata de superarlo!'; }
+  else if (seg < previo.seg) { extra = '¡Superaste tu mejor tiempo por ' + (previo.seg - seg).toFixed(1).replace('.', ',') + ' segundos!'; festejo = true; }
+  else { extra = 'Tu mejor tiempo es ' + fmtSeg(previo.seg) + '. ¡Tú puedes superarlo!'; }
+  if (estrellas === 1) extra += ' Para llegar a la meta necesitas ' + m.min + ' palabras por minuto o ' + sesion.metaSeg + ' segundos.';
+  const sig = (sesion.idx + 1) % LECTURAS.length;
+  cont.innerHTML = htmlEstrellas(estrellas) + '<h3>' + titulo + '</h3>' +
+    '<div class="datos"><div class="dato"><b>' + fmtSeg(seg) + '</b><span>mi tiempo</span></div>' +
+    '<div class="dato"><b>' + ppm + '</b><span>palabras por minuto</span></div>' +
+    '<div class="dato"><b>' + m.min + '–' + m.max + '</b><span>meta de mi grado</span></div></div>' +
+    '<p><b>' + extra + '</b></p>' +
+    '<div class="acciones"><button class="btn go" type="button" data-sig="' + sig + '">Siguiente lectura</button></div>';
+  $('globo-lec').textContent = festejo ? '¡Qué orgullo! Eres muy valiente.' : azar(FRASES_ANIMO);
+  if (festejo) confeti();
+}
+function confeti() {
+  const col = ['#ff7f8f', '#ffd23f', '#6ea8e8', '#2fb866', '#8d7bf0', '#ff7a45'];
+  for (let i = 0; i < 60; i++) {
+    const d = document.createElement('div');
+    d.className = 'confeti';
+    d.style.left = Math.random() * 100 + 'vw';
+    d.style.background = azar(col);
+    d.style.animationDuration = (2 + Math.random() * 2.2) + 's';
+    d.style.animationDelay = Math.random() * .6 + 's';
+    d.style.borderRadius = Math.random() > .5 ? '50%' : '3px';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 5200);
+  }
+}
+
+/* ---------- Progreso del alumno ---------- */
+function resumen(sid) {
+  const rs = DB.resultados.filter(r => r.sid === sid);
+  const dist = new Set(rs.map(r => r.idx)).size;
+  const mejor = rs.length ? Math.max(...rs.map(r => r.ppm)) : 0;
+  const prom = rs.length ? Math.round(rs.reduce((s, r) => s + r.ppm, 0) / rs.length) : 0;
+  const ult = rs.length ? rs[rs.length - 1].fecha : '';
+  return { rs, dist, mejor, prom, ult };
+}
+function abrirProgreso() {
+  const a = alumno(); if (!a) { mostrar('registro'); return; }
+  mostrar('progreso');
+  const r = resumen(a.id);
+  $('tiles-prog').innerHTML =
+    '<div class="tile"><b>' + r.dist + ' de ' + LECTURAS.length + '</b><span>lecturas que he leído</span></div>' +
+    '<div class="tile"><b>' + r.rs.length + '</b><span>intentos</span></div>' +
+    '<div class="tile"><b>' + (r.mejor || '–') + '</b><span>mi mejor ppm</span></div>' +
+    '<div class="tile"><b>' + (r.prom || '–') + '</b><span>promedio ppm</span></div>';
+  const ult = r.rs.slice(-10).reverse();
+  $('tb-prog').innerHTML = ult.length ? ult.map(x =>
+    '<tr><td>' + esc(LECTURAS[x.idx].titulo) + '</td><td>' + fmtSeg(x.seg) + '</td><td>' + x.ppm + '</td><td>' + htmlEstrellas(x.est) + '</td><td>' + fechaCorta(x.fecha) + '</td></tr>').join('')
+    : '<tr><td colspan="5" class="vacio">Aún no has leído. ¡Elige una lectura y empieza!</td></tr>';
+}
+
+/* ---------- Registro del maestro ---------- */
+function csvTexto() {
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const filas = [['Nombre', 'Grado', 'Grupo', 'Lectura', 'Palabras', 'Segundos', 'Palabras por minuto', 'Estrellas', 'Fecha']];
+  DB.resultados.forEach(x => {
+    const a = DB.alumnos.find(y => y.id === x.sid); if (!a) return;
+    filas.push([a.nombre, a.grado, a.grupo, LECTURAS[x.idx].titulo, contarPalabras(LECTURAS[x.idx].texto), x.seg, x.ppm, x.est, x.fecha]);
+  });
+  return filas.map(f => f.map(q).join(',')).join('\n');
+}
+function abrirMaestro() {
+  mostrar('maestro');
+  $('msg-maestro').textContent = '';
+  const confirmar = $('btn-borrar-todo'); confirmar.textContent = 'Borrar todos los datos'; confirmar.dataset.sure = '';
+  const tot = DB.resultados.length;
+  const prom = tot ? Math.round(DB.resultados.reduce((s, r) => s + r.ppm, 0) / tot) : 0;
+  $('tiles-maestro').innerHTML =
+    '<div class="tile"><b>' + DB.alumnos.length + '</b><span>alumnos</span></div>' +
+    '<div class="tile"><b>' + tot + '</b><span>intentos</span></div>' +
+    '<div class="tile"><b>' + (prom || '–') + '</b><span>promedio ppm</span></div>' +
+    '<div class="tile"><b>' + (tot ? Math.max(...DB.resultados.map(r => r.ppm)) : '–') + '</b><span>mejor ppm</span></div>';
+  $('tb-alumnos').innerHTML = DB.alumnos.length ? DB.alumnos.map(a => {
+    const r = resumen(a.id);
+    return '<tr><td>' + esc(a.nombre) + '</td><td>' + esc(curso(a)) + '</td><td>' + r.dist + '</td><td>' + r.rs.length + '</td><td>' + (r.mejor || '–') + '</td><td>' + (r.prom || '–') +
+      '</td><td>' + fechaCorta(r.ult) + '</td><td><button type="button" class="btn suave chico" data-borrar="' + esc(a.id) + '">Borrar</button></td></tr>';
+  }).join('') : '<tr><td colspan="8" class="vacio">Todavía no hay alumnos registrados.</td></tr>';
+  const todos = DB.resultados.slice().reverse().slice(0, 300);
+  $('tb-todos').innerHTML = todos.length ? todos.map(x => {
+    const a = DB.alumnos.find(y => y.id === x.sid); if (!a) return '';
+    return '<tr><td>' + esc(a.nombre) + '</td><td>' + esc(curso(a)) + '</td><td>' + esc(LECTURAS[x.idx].titulo) + '</td><td>' + fmtSeg(x.seg) + '</td><td>' + x.ppm + '</td><td>' + htmlEstrellas(x.est) + '</td><td>' + fechaCorta(x.fecha) + '</td></tr>';
+  }).join('') : '<tr><td colspan="7" class="vacio">Aún no hay intentos.</td></tr>';
+  $('csv-area').value = csvTexto();
+}
+async function copiarCSV() {
+  const t = csvTexto(), msg = $('msg-maestro');
+  try { await navigator.clipboard.writeText(t); msg.textContent = 'CSV copiado. Pégalo en Excel o Google Sheets.'; }
+  catch (e) {
+    const ta = $('csv-area'); ta.value = t; ta.closest('details').open = true; ta.focus(); ta.select();
+    msg.textContent = 'No se pudo copiar solo. El texto quedó seleccionado: presiona Ctrl+C.';
+  }
+}
+
+/* ---------- Eventos ---------- */
+function iniciar() {
+  cargar();
+  pintarExistentes();
+  $('form-reg').addEventListener('submit', registrar);
+  $('lista-al').addEventListener('click', e => {
+    const b = e.target.closest('button[data-id]'); if (!b) return;
+    DB.actual = b.dataset.id; guardar(); abrirMenu();
+  });
+  $('rejilla').addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]'); if (b) abrirLectura(+b.dataset.i);
+  });
+  $('btn-empezar').addEventListener('click', () => {
+    if (sesion.fase === 'fin') sesion.fase = 'inicio';
+    empezar();
+  });
+  $('btn-termine').addEventListener('click', terminar);
+  $('btn-volver').addEventListener('click', abrirMenu);
+  $('resultado').addEventListener('click', e => {
+    const b = e.target.closest('button[data-sig]'); if (b) abrirLectura(+b.dataset.sig);
+  });
+  $('nav-menu').addEventListener('click', abrirMenu);
+  $('nav-progreso').addEventListener('click', abrirProgreso);
+  $('prog-menu').addEventListener('click', abrirMenu);
+  $('nav-maestro').addEventListener('click', abrirMaestro);
+  $('maestro-volver').addEventListener('click', () => (alumno() ? abrirMenu() : mostrar('registro')));
+  $('btn-copiar').addEventListener('click', copiarCSV);
+  $('btn-borrar-todo').addEventListener('click', e => {
+    const b = e.currentTarget;
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Toca otra vez para confirmar'; return; }
+    DB = { alumnos: [], resultados: [], actual: null }; guardar(); pintarExistentes(); abrirMaestro();
+    $('msg-maestro').textContent = 'Se borraron todos los datos.';
+  });
+  $('tb-alumnos').addEventListener('click', e => {
+    const b = e.target.closest('button[data-borrar]'); if (!b) return;
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Seguro?'; return; }
+    const id = b.dataset.borrar;
+    DB.alumnos = DB.alumnos.filter(a => a.id !== id);
+    DB.resultados = DB.resultados.filter(r => r.sid !== id);
+    if (DB.actual === id) DB.actual = null;
+    guardar(); pintarExistentes(); abrirMaestro();
+  });
+  if (alumno()) abrirMenu(); else mostrar('registro');
+}
+iniciar();
+
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
